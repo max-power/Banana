@@ -1,0 +1,16 @@
+{
+  "ignored_warnings": [
+    {
+      "fingerprint": "06f30186fd20a3c7652fc6f114a3a6745f120e2ad7d247bed24c043f1880a82c",
+      "note": "Tour#geojson_path: the interpolated IDs come from the association and are each quoted."
+    },
+    {
+      "fingerprint": "9f1c9fd4e5a018fe8b34b0a103a969290fbcd4221a5550e83678be215b3470ee",
+      "note": "PersonalRecords#period_records: truncation_expr is only ever a literal from this class. The user ID is bound."
+    },
+    {
+      "fingerprint": "f2fad8d08c6019c6833e61f895c8b78f5298f0434a102f80e04a29c98427dedb",
+      "note": "ComputeActivityTilesJob: interpolated values are constants or numbers derived from the zoom level. The activity ID is bound."
+    }
+  ]
+}
