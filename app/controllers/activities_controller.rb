@@ -57,7 +57,7 @@ class ActivitiesController < ApplicationController
         return head :not_found unless @activity
 
         cache_key = "activity_map_png/v6/#{@activity.id}/#{@activity.updated_at.to_i}"
-        png = Rails.cache.fetch(cache_key, expires_in: 7.days) do
+        png = Rails.cache.fetch(cache_key, expires_in: 7.days, skip_nil: true) do
           StaticMapService.new(@activity).render
         end
 

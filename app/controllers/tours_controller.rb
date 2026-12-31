@@ -30,7 +30,7 @@ class ToursController < ApplicationController
       format.png do
         return head :not_found unless StaticMapService.available?
         cache_key = "tour_map_png/v1/#{@tour.id}/#{@tour.updated_at.to_i}"
-        png = Rails.cache.fetch(cache_key, expires_in: 7.days) do
+        png = Rails.cache.fetch(cache_key, expires_in: 7.days, skip_nil: true) do
           StaticMapService.new(@tour).render
         end
         return head :not_found unless png
