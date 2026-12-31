@@ -29,19 +29,19 @@ class StaticMapService
     lon_min, lon_max = lons.minmax
     lat_min, lat_max = lats.minmax
 
-    lon_range = [lon_max - lon_min, 0.001].max
-    lat_range = [lat_max - lat_min, 0.001].max
+    lon_range = [ lon_max - lon_min, 0.001 ].max
+    lat_range = [ lat_max - lat_min, 0.001 ].max
 
     bbox = [
       lon_min - lon_range * PADDING,
       lat_min - lat_range * PADDING,
       lon_max + lon_range * PADDING,
-      lat_max + lat_range * PADDING,
+      lat_max + lat_range * PADDING
     ]
 
     zoom = auto_zoom(lon_range, lat_range)
 
-    lines = linestrings(geometry).map { |line| line.map { |c| [c[0], c[1]] } }
+    lines = linestrings(geometry).map { |line| line.map { |c| [ c[0], c[1] ] } }
 
     map = GD::GIS::Map.new(bbox: bbox, zoom: zoom, basemap: :esri_terrain,
                            width: WIDTH, height: HEIGHT)

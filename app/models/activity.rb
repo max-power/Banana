@@ -3,7 +3,7 @@ class Activity < ApplicationRecord
   belongs_to :duplicate_of, class_name: "Activity", optional: true
   has_many :tour_memberships, foreign_key: :activity_id, dependent: :destroy
   has_many :tours, through: :tour_memberships
-  has_one_attached :file #, service: :local, analyzable: true
+  has_one_attached :file # , service: :local, analyzable: true
   has_many :segments, class_name: "ActivitySegment", dependent: :destroy
   has_many :tiles,    class_name: "ActivityTile",    dependent: :destroy
   has_secure_token :share_token
@@ -69,7 +69,7 @@ class Activity < ApplicationRecord
     return [ nil, nil ] unless row
     [
       row["start_coord"] ? JSON.parse(row["start_coord"])["coordinates"] : nil,
-      row["end_coord"]   ? JSON.parse(row["end_coord"])["coordinates"]   : nil,
+      row["end_coord"]   ? JSON.parse(row["end_coord"])["coordinates"]   : nil
     ]
   end
 

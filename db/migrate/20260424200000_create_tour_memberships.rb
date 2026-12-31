@@ -6,7 +6,7 @@ class CreateTourMemberships < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :tour_memberships, [:tour_id, :activity_id], unique: true
+    add_index :tour_memberships, [ :tour_id, :activity_id ], unique: true
 
     # Migrate existing tour_id associations into the join table
     execute <<~SQL

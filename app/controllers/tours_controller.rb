@@ -23,7 +23,7 @@ class ToursController < ApplicationController
         render json: {
           type: "Feature",
           geometry: geojson ? JSON.parse(geojson) : nil,
-          properties: { waypoints: waypoints },
+          properties: { waypoints: waypoints }
         }
       end
 
@@ -123,6 +123,6 @@ class ToursController < ApplicationController
     rows = activities.pluck(:id).map do |activity_id|
       { tour_id: tour.id, activity_id: activity_id, created_at: Time.current, updated_at: Time.current }
     end
-    TourMembership.insert_all(rows, unique_by: [:tour_id, :activity_id])
+    TourMembership.insert_all(rows, unique_by: [ :tour_id, :activity_id ])
   end
 end

@@ -14,9 +14,9 @@ class CreateActivities < ActiveRecord::Migration[8.1]
         t.integer "elapsed_time"
         t.integer "elevation_gain"
         t.decimal "average_speed", precision: 8, scale: 2
-        t.geography "track", limit: {srid: 4326, type: "linestring", geographic: true, has_z: true}
+        t.geography "track", limit: { srid: 4326, type: "linestring", geographic: true, has_z: true }
         t.timestamps
-        t.index ["track"], name: "activities_geom_idx", using: :gist
+        t.index [ "track" ], name: "activities_geom_idx", using: :gist
     end
   end
 end

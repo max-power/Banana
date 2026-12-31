@@ -45,7 +45,7 @@ gem "tempora", "~> 0.3.0"
 
 gem "rgeo", github: "rgeo/rgeo"
 gem "activerecord-postgis-adapter", "~> 11.1"
-#gem "activerecord-postgis", "~> 0.5.1"
+# gem "activerecord-postgis", "~> 0.5.1"
 
 
 group :development, :test do
