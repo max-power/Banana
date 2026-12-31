@@ -26,10 +26,10 @@ class CreateActivitySegments < ActiveRecord::Migration[8.1]
 
 
         # Segment ordering & playback
-        add_index :activity_segments, [:activity_id, :segment_index], unique: true, name: "idx_activity_segments_activity_order"
+        add_index :activity_segments, [ :activity_id, :segment_index ], unique: true, name: "idx_activity_segments_activity_order"
 
         # Optional but very useful for time-based queries
-        add_index :activity_segments, [:start_time, :end_time], name: "idx_activity_segments_time_range"
+        add_index :activity_segments, [ :start_time, :end_time ], name: "idx_activity_segments_time_range"
 
 
         execute <<~SQL

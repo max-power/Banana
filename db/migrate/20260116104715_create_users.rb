@@ -5,7 +5,7 @@ class CreateUsers < ActiveRecord::Migration[8.1]
       t.datetime :verified_at
 
       t.timestamps
-      t.index ["email"], name: "index_users_on_email", unique: true
+      t.index [ "email" ], name: "index_users_on_email", unique: true
     end
   end
 end

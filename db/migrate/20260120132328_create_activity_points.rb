@@ -2,8 +2,6 @@ class CreateActivityPoints < ActiveRecord::Migration[8.1]
     disable_ddl_transaction!
 
     def up
-
-
         execute <<~SQL
         CREATE TABLE activity_points (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

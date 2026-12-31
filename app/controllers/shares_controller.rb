@@ -1,6 +1,6 @@
 class SharesController < ApplicationController
   def embed
-    @record = Activity.find_by!(share_token: params[:token])
+    @record = Activity.with_map_geojson.find_by!(share_token: params[:token])
     render layout: "embed"
   end
 
@@ -13,9 +13,9 @@ class SharesController < ApplicationController
 
       format.geojson do
         record = Activity.find_by!(share_token: params[:token])
-        geojson = record.geojson_path
 
         properties = if record.is_a?(Tour)
+          geojson = record.geojson_path
           waypoints = record.activities.filter_map do |activity|
             start_coord, end_coord = activity.map_endpoints
             next unless start_coord
@@ -37,7 +37,7 @@ class SharesController < ApplicationController
         record = @record.is_a?(Tour) ? @record :
                    Activity.where(type: nil).with_geojson(0).find_by!(share_token: params[:token])
         cache_key = "share_map_png/v1/#{record.id}/#{record.updated_at.to_i}"
-        png = Rails.cache.fetch(cache_key, expires_in: 7.days) do
+        png = Rails.cache.fetch(cache_key, expires_in: 7.days, skip_nil: true) do
           StaticMapService.new(record).render
         end
         return head :not_found unless png

@@ -39,13 +39,14 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
+gem "ruby-vips", "~> 2.3", require: false
 
 gem "tempora", "~> 0.3.0"
 
 gem "rgeo", github: "rgeo/rgeo"
 gem "activerecord-postgis-adapter", "~> 11.1"
-#gem "activerecord-postgis", "~> 0.5.1"
+# gem "activerecord-postgis", "~> 0.5.1"
 
 
 group :development, :test do
