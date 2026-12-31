@@ -10,6 +10,7 @@ export default class extends Controller {
     "elevation",
     "playButton",
     "speedButton",
+    "followButton",
     "styleOption",
     "timeline",
     "timelineTrack",
@@ -41,6 +42,7 @@ export default class extends Controller {
       "top-right",
     );
     this.setActiveStyle(savedStyle);
+    this.watchGestures();
 
     document.addEventListener(
       "fullscreenchange",
@@ -78,6 +80,8 @@ export default class extends Controller {
   disconnect() {
     if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
     document.removeEventListener("fullscreenchange", this._onFullscreenChange);
+    window.removeEventListener("pointerup", this._onPointerUp);
+    window.removeEventListener("pointercancel", this._onPointerUp);
     this.map.remove();
   }
 
@@ -353,6 +357,18 @@ export default class extends Controller {
       properties: {},
     });
     this.updateTimeline(progress);
+    // The pointer takes precedence while it is over the graph.
+    if (!this.eleHovered) this.markElevation(this.animDistances[lo]);
+    this.followHead(sliced[sliced.length - 1]);
+  }
+
+  markElevation(dist) {
+    if (!this.eleCursor) return;
+    const clamped = Math.min(dist, this.totalDist);
+    this.updateCursor(
+      clamped / this.totalDist,
+      this.interpolateAtDist(clamped),
+    );
   }
 
   updateTimeline(progress) {
@@ -363,6 +379,46 @@ export default class extends Controller {
     if (this.totalDist) {
       this.timelineLabelTarget.textContent = `${this.fmtDist(progress * this.totalDist)} / ${this.fmtDist(this.totalDist)}`;
     }
+  }
+
+  // ── Following ─────────────────────────────────────────────────────────────
+
+  toggleFollow() {
+    this.setFollow(!this.following);
+  }
+
+  setFollow(on) {
+    this.following = on;
+    if (this.hasFollowButtonTarget)
+      this.followButtonTarget.setAttribute("aria-pressed", on);
+    // Zoom about the centre while following, so the position stays put.
+    this.map.scrollZoom.disable();
+    this.map.scrollZoom.enable(on ? { around: "center" } : {});
+    if (on && this.animProgress > 0) this.showRouteProgress(this.animProgress);
+  }
+
+  // Moving the camera cancels the user's gesture, so note when one is under way.
+  // Panning the map by hand ends following.
+  watchGestures() {
+    const canvas = this.map.getCanvasContainer();
+    canvas.addEventListener("pointerdown", () => (this.pointerHeld = true));
+    canvas.addEventListener(
+      "wheel",
+      () => (this.wheelUntil = performance.now() + 500),
+      { passive: true },
+    );
+    this._onPointerUp = () => (this.pointerHeld = false);
+    window.addEventListener("pointerup", this._onPointerUp);
+    window.addEventListener("pointercancel", this._onPointerUp);
+    this.map.on("dragstart", (e) => {
+      if (e.originalEvent && this.following) this.setFollow(false);
+    });
+  }
+
+  followHead([lng, lat]) {
+    if (!this.following || this.pointerHeld) return;
+    if (performance.now() < this.wheelUntil || this.map.isMoving()) return;
+    this.map.jumpTo({ center: [lng, lat] });
   }
 
   // ── Timeline seeking ──────────────────────────────────────────────────────
@@ -444,7 +500,28 @@ export default class extends Controller {
     const peakX = sx(this.profilePoints[peakIdx].dist).toFixed(1);
     const peakY = sy(maxE).toFixed(1);
 
+    const starts = this.activityStarts(coords).map((s) => ({
+      ...s,
+      x: sx(s.dist),
+    }));
+    const dividers = starts
+      .slice(1)
+      .map(
+        ({ x }) =>
+          `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H - pb}"
+                 stroke="currentColor" opacity="0.4" vector-effect="non-scaling-stroke"/>`,
+      )
+      .join("");
+    // HTML rather than SVG text, which preserveAspectRatio="none" would stretch.
+    const labels = starts
+      .map(({ number, x }, i) => {
+        const end = starts[i + 1]?.x ?? W - pr;
+        return `<span style="left: ${(x / W) * 100}%; width: ${((end - x) / W) * 100}%">${number}</span>`;
+      })
+      .join("");
+
     this.elevationTarget.innerHTML = `
+      ${labels && `<div class="elevation-activities">${labels}</div>`}
       <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
         <defs>
           <linearGradient id="ele-fill" x1="0" y1="0" x2="0" y2="1">
@@ -453,6 +530,7 @@ export default class extends Controller {
           </linearGradient>
         </defs>
         <path d="${area}" fill="url(#ele-fill)"/>
+        ${dividers}
         <path d="M ${linePts}" fill="none" stroke="currentColor" stroke-width="2.5"
               stroke-linejoin="round" stroke-linecap="round"/>
         <line id="ele-cursor" x1="0" y1="${pt}" x2="0" y2="${H - pb}"
@@ -477,10 +555,29 @@ export default class extends Controller {
     this.setupElevationInteraction();
   }
 
+  // Where along the profile each of a tour's activities starts, numbered like
+  // the map's waypoint markers. Waypoints follow route order, so each search
+  // resumes where the last one matched.
+  activityStarts(coords) {
+    const waypoints = this.routeFeature.properties?.waypoints ?? [];
+    if (waypoints.length < 2) return [];
+
+    let from = 0;
+    return waypoints.flatMap(({ start }, i) => {
+      const index = coords.findIndex(
+        (c, j) => j >= from && c[0] === start[0] && c[1] === start[1],
+      );
+      if (index < 0) return [];
+      from = index;
+      return [{ number: i + 1, dist: this.animDistances[index] }];
+    });
+  }
+
   setupElevationInteraction() {
     const fig = this.elevationTarget;
 
     fig.addEventListener("mousemove", (e) => {
+      this.eleHovered = true;
       const rect = fig.getBoundingClientRect();
       const xFrac = Math.max(
         0,
@@ -498,12 +595,15 @@ export default class extends Controller {
     });
 
     fig.addEventListener("mouseleave", () => {
+      this.eleHovered = false;
       this.eleCursor.setAttribute("opacity", "0");
       this.eleDot.setAttribute("opacity", "0");
       this.eleTooltip.hidden = true;
       this.map
         .getSource("hover-point")
         .setData({ type: "Feature", geometry: null, properties: {} });
+      // Put the replay position back, on the graph and on the map.
+      if (this.animProgress > 0) this.showRouteProgress(this.animProgress);
     });
   }
 

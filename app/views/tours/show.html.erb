@@ -69,6 +69,9 @@
           <button class="map-speed-btn"
                   data-activity-map-target="speedButton"
                   data-action="click->activity-map#cycleSpeed">1×</button>
+          <button class="map-follow-btn" title="Follow position" aria-label="Follow position" aria-pressed="false"
+                  data-activity-map-target="followButton"
+                  data-action="click->activity-map#toggleFollow">⌖</button>
         </div>
         <%= render "shared/map_style_switcher" %>
       </figure>
