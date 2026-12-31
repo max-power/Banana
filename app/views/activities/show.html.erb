@@ -69,9 +69,9 @@
     </div>
   <% end %>
 
-  <% @activity.tours.each do |tour| %>
+  <% if @activity.tours.any? %>
     <div class="tour-notice">
-      Part of <%= link_to tour.name.presence || "a tour", tour_path(tour) %> &rarr;
+      Part of <%= to_sentence(@activity.tours.map { |tour| link_to tour.name.presence || "a tour", tour_path(tour) }) %>
     </div>
   <% end %>
 
@@ -145,6 +145,9 @@
         <button class="map-speed-btn"
                 data-activity-map-target="speedButton"
                 data-action="click->activity-map#cycleSpeed">1×</button>
+        <button class="map-follow-btn" title="Follow position" aria-label="Follow position" aria-pressed="false"
+                data-activity-map-target="followButton"
+                data-action="click->activity-map#toggleFollow">⌖</button>
       </div>
       <%= render "shared/map_style_switcher" %>
     </figure>

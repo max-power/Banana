@@ -488,7 +488,8 @@
     flex-shrink: 0;
   }
 
-  .map-speed-btn {
+  .map-speed-btn,
+  .map-follow-btn {
     flex-shrink: 0;
     width: 2.5rem;
     height: 2.5rem;
@@ -506,6 +507,16 @@
     &:hover { background: var(--surface-2); }
   }
 
+  .map-follow-btn {
+    font-size: 1.25rem;
+
+    &[aria-pressed="true"],
+    &[aria-pressed="true"]:hover {
+      background: var(--brand);
+      color: var(--surface-1);
+    }
+  }
+
   .activity-elevation {
     position: relative;
     margin: 0 0 1.5rem;
@@ -520,6 +531,30 @@
       display: block;
       width: 100%;
       height: 80px;
+    }
+  }
+
+  .elevation-activities {
+    position: relative;
+    height: 1.25rem;
+    font-size: 0.7rem;
+    line-height: 1.25rem;
+
+    /* A number too wide for its activity wraps out of view rather than being
+       cut off, so "10" never reads as "1". */
+    span {
+      position: absolute;
+      display: flex;
+      flex-wrap: wrap;
+      height: 100%;
+      overflow: hidden;
+      padding-inline-start: 3px;
+      border-inline-start: 1px solid var(--brand-a15);
+
+      &::before {
+        content: "";
+        height: 100%;
+      }
     }
   }
 
