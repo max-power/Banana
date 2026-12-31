@@ -5,7 +5,7 @@
  * Propshaft serves CSS with native @import — no preprocessing needed.
  */
 
-@import url("https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.css");
+@import url("https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css");
 
 /* Declare layer order — later layers win on equal specificity */
 @layer tokens, base, layout, components, utilities;

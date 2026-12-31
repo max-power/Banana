@@ -9,14 +9,14 @@ class ComputeActivityTilesJob < ApplicationJob
   MAX_ZOOM   = 16
 
   SIMPLIFY_BY_ZOOM = [
-    [0..9,  200],
-    [10..13, 50],
-    [14..16,  0],
+    [ 0..9,  200 ],
+    [ 10..13, 50 ],
+    [ 14..16,  0 ]
   ].freeze
 
   MIN_LENGTH_BY_ZOOM = [
-    [0..7,  500],
-    [8..10, 100],
+    [ 0..7,  500 ],
+    [ 8..10, 100 ]
   ].freeze
 
   def perform(activity_id, min_zoom: 0, max_zoom: MAX_ZOOM)
@@ -39,7 +39,7 @@ class ComputeActivityTilesJob < ApplicationJob
       tile_pairs = build_tile_index(segments, z)
 
       rows = tiles.filter_map do |x, y|
-        pairs = tile_pairs[[x, y]]
+        pairs = tile_pairs[[ x, y ]]
         next unless pairs&.any?
 
         pixels = render_pixels(pairs, z, x, y)
@@ -54,7 +54,7 @@ class ComputeActivityTilesJob < ApplicationJob
           start_year:  activity.start_time&.year,
           pixels:      compress(pixels),
           created_at:  Time.current,
-          updated_at:  Time.current,
+          updated_at:  Time.current
         }
       end
 
@@ -137,9 +137,9 @@ class ComputeActivityTilesJob < ApplicationJob
         ty1 = ((EARTH_HALF - y1) / tile_size).floor.clamp(0, n - 1)
         tx2 = ((x2 + EARTH_HALF) / tile_size).floor.clamp(0, n - 1)
         ty2 = ((EARTH_HALF - y2) / tile_size).floor.clamp(0, n - 1)
-        ([tx1, tx2].min..[tx1, tx2].max).each do |tx|
-          ([ty1, ty2].min..[ty1, ty2].max).each do |ty|
-            index[[tx, ty]] << pair
+        ([ tx1, tx2 ].min..[ tx1, tx2 ].max).each do |tx|
+          ([ ty1, ty2 ].min..[ ty1, ty2 ].max).each do |ty|
+            index[[ tx, ty ]] << pair
           end
         end
       end

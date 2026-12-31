@@ -107,7 +107,7 @@
           <% end %>
         </ul>
       <% else %>
-        <% @tour.activities.group_by(&:local_date).each_with_index do |(date, activities), i| %>
+        <% @tour.activities.with_map_geojson.group_by(&:local_date).each_with_index do |(date, activities), i| %>
           <div class="tour-day">
             <p class="tour-day-heading">
               <strong>Day <%= i + 1 %></strong>

@@ -1,5 +1,5 @@
 class ActivitiesController < ApplicationController
-  before_action :authenticate!, except: [:show]
+  before_action :authenticate!, except: [ :show ]
 
   def index
     @view = params[:view].in?(%w[cards list]) ? params[:view] : (session[:activity_view] || "cards")
@@ -15,12 +15,12 @@ class ActivitiesController < ApplicationController
     @years = Current.user.activities.where(type: nil).where.not(start_time: nil)
                     .pluck(Arel.sql("DISTINCT EXTRACT(YEAR FROM start_time)::int")).sort.reverse
     scope = case params[:sort]
-            when "date_asc"       then scope.chronologically
-            when "distance_desc"  then scope.order(distance: :desc, id: :desc)
-            when "elevation_desc" then scope.order(elevation_gain: :desc, id: :desc)
-            when "name_asc"       then scope.order(Arel.sql("LOWER(name) ASC NULLS LAST"))
-            else                       scope.reverse_chronologically
-            end
+    when "date_asc"       then scope.chronologically
+    when "distance_desc"  then scope.order(distance: :desc, id: :desc)
+    when "elevation_desc" then scope.order(elevation_gain: :desc, id: :desc)
+    when "name_asc"       then scope.order(Arel.sql("LOWER(name) ASC NULLS LAST"))
+    else                       scope.reverse_chronologically
+    end
     @pagy, @activities = pagy(:offset, scope, limit: 30)
   end
 
@@ -44,7 +44,7 @@ class ActivitiesController < ApplicationController
           render json: {
             type: "Feature",
             geometry: @activity.geojson_path ? JSON.parse(@activity.geojson_path) : nil,
-            properties: { start: start_coord, end: end_coord },
+            properties: { start: start_coord, end: end_coord }
           }
         else
           head :not_found
@@ -57,7 +57,7 @@ class ActivitiesController < ApplicationController
         return head :not_found unless @activity
 
         cache_key = "activity_map_png/v6/#{@activity.id}/#{@activity.updated_at.to_i}"
-        png = Rails.cache.fetch(cache_key, expires_in: 7.days) do
+        png = Rails.cache.fetch(cache_key, expires_in: 7.days, skip_nil: true) do
           StaticMapService.new(@activity).render
         end
 
@@ -75,7 +75,7 @@ class ActivitiesController < ApplicationController
     tour = Current.user.activities.where(type: "Tour").find(params[:tour_id])
     TourMembership.find_or_create_by!(tour: tour, activity: @activity)
     tour.recalculate_stats!
-    redirect_to activity_path(@activity), notice: "Added to "#{tour.name.presence || "tour"}"."
+    redirect_to activity_path(@activity), notice: "Added to "# {tour.name.presence || "tour"}"."
   end
 
   def remove_from_tour
@@ -83,7 +83,7 @@ class ActivitiesController < ApplicationController
     tour = Current.user.activities.where(type: "Tour").find(params[:tour_id])
     TourMembership.where(tour: tour, activity: @activity).delete_all
     tour.recalculate_stats!
-    redirect_to activity_path(@activity), notice: "Removed from "#{tour.name.presence || "tour"}"."
+    redirect_to activity_path(@activity), notice: "Removed from "# {tour.name.presence || "tour"}"."
   end
 
   def correct_elevation
@@ -124,8 +124,8 @@ class ActivitiesController < ApplicationController
         distance:       @activity.distance,
         moving_time:    @activity.moving_time,
         elevation_gain: @activity.elevation_gain,
-        elevation_loss: @activity.elevation_loss,
-      }.compact,
+        elevation_loss: @activity.elevation_loss
+      }.compact
     }
     send_data JSON.pretty_generate(feature),
               filename: "#{slug(@activity)}.geojson",
@@ -152,7 +152,7 @@ class ActivitiesController < ApplicationController
       render json: {
         id: @activity.id,
         name: @activity.name,
-        duplicate_of: duplicate && { id: duplicate.id, name: duplicate.name.presence || "Untitled" },
+        duplicate_of: duplicate && { id: duplicate.id, name: duplicate.name.presence || "Untitled" }
       }, status: :created
     else
       render json: @activity.errors, status: :unprocessable_entity

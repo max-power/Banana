@@ -58,15 +58,15 @@ class CorrectElevationJob < ApplicationJob
 
     half = window / 2
     elevations.each_with_index.map do |_, i|
-      lo     = [i - half, 0].max
-      hi     = [i + half, elevations.size - 1].min
+      lo     = [ i - half, 0 ].max
+      hi     = [ i + half, elevations.size - 1 ].min
       values = elevations[lo..hi].compact
       values.empty? ? elevations[i] : values.sum.to_f / values.size
     end
   end
 
   def fetch_segments(activity_id)
-    conn.exec_query(<<~SQL, "elev_seg_coords", [activity_id])
+    conn.exec_query(<<~SQL, "elev_seg_coords", [ activity_id ])
       SELECT id, ST_AsGeoJSON(geom) AS geojson
       FROM   activity_segments
       WHERE  activity_id = $1
@@ -74,7 +74,7 @@ class CorrectElevationJob < ApplicationJob
     SQL
     .map do |row|
       geo    = JSON.parse(row["geojson"])
-      coords = geo["coordinates"].map { |c| [c[0].to_f, c[1].to_f] }  # [lon, lat]
+      coords = geo["coordinates"].map { |c| [ c[0].to_f, c[1].to_f ] }  # [lon, lat]
       { id: row["id"], coords: coords }
     end
   end
@@ -86,7 +86,7 @@ class CorrectElevationJob < ApplicationJob
     end
     wkt = "LINESTRING Z (#{pts.join(', ')})"
 
-    conn.exec_query(<<~SQL, "update_seg_elev", [wkt, segment_id])
+    conn.exec_query(<<~SQL, "update_seg_elev", [ wkt, segment_id ])
       UPDATE activity_segments
       SET    geom       = ST_SetSRID(ST_GeomFromText($1), 4326),
              updated_at = NOW()
@@ -95,7 +95,7 @@ class CorrectElevationJob < ApplicationJob
   end
 
   def rebuild_track_3857(activity_id)
-    conn.exec_query(<<~SQL, "rebuild_track_3857", [activity_id])
+    conn.exec_query(<<~SQL, "rebuild_track_3857", [ activity_id ])
       UPDATE activities
       SET    track_3857 = (
                SELECT ST_Collect(geom_3857 ORDER BY segment_index)
@@ -106,7 +106,7 @@ class CorrectElevationJob < ApplicationJob
   end
 
   def recalculate_elevation(activity_id)
-    row = conn.exec_query(<<~SQL, "recalc_elev", [activity_id]).first
+    row = conn.exec_query(<<~SQL, "recalc_elev", [ activity_id ]).first
       WITH pts AS (
         SELECT ST_Z(dp.geom) AS z
         FROM   activity_segments s,
@@ -122,7 +122,7 @@ class CorrectElevationJob < ApplicationJob
         COALESCE(SUM(CASE WHEN diff < 0 THEN ABS(diff) ELSE 0 END), 0)::int AS loss
       FROM diffs
     SQL
-    [row["gain"], row["loss"]]
+    [ row["gain"], row["loss"] ]
   end
 
   def conn

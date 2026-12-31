@@ -9,5 +9,4 @@ class ActivitySegment < ApplicationRecord
   scope :polyline, -> {
     select("ST_AsEncodedPolyline(ST_LineMerge(ST_Collect(geom))) as polyline")
   }
-
 end

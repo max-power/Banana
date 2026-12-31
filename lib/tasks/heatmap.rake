@@ -23,7 +23,7 @@ namespace :heatmap do
         label = [
           activity.start_time&.strftime("%Y-%m-%d"),
           activity.activity_type,
-          activity.name&.truncate(40),
+          activity.name&.truncate(40)
         ].compact.join("  ")
 
         print "  [%#{total.to_s.length}d/#{total}] #{label} ... " % (i + 1)

@@ -33,7 +33,7 @@ module FIT
         max_speed_m_s:     session[:max_speed_m_s],
         device:            @parser.device,
         utc_offset:        @parser.utc_offset,
-        segments:          segments_metadata(segments),
+        segments:          segments_metadata(segments)
       }
     end
 
@@ -47,7 +47,7 @@ module FIT
           start_time:    seg.start_time,
           end_time:      seg.end_time,
           distance_m:    seg.distance_m&.round(2),
-          moving_time_s: seg.moving_time_s,
+          moving_time_s: seg.moving_time_s
         }
       end
     end

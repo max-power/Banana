@@ -23,14 +23,14 @@ class ToursController < ApplicationController
         render json: {
           type: "Feature",
           geometry: geojson ? JSON.parse(geojson) : nil,
-          properties: { waypoints: waypoints },
+          properties: { waypoints: waypoints }
         }
       end
 
       format.png do
         return head :not_found unless StaticMapService.available?
         cache_key = "tour_map_png/v1/#{@tour.id}/#{@tour.updated_at.to_i}"
-        png = Rails.cache.fetch(cache_key, expires_in: 7.days) do
+        png = Rails.cache.fetch(cache_key, expires_in: 7.days, skip_nil: true) do
           StaticMapService.new(@tour).render
         end
         return head :not_found unless png
@@ -123,6 +123,6 @@ class ToursController < ApplicationController
     rows = activities.pluck(:id).map do |activity_id|
       { tour_id: tour.id, activity_id: activity_id, created_at: Time.current, updated_at: Time.current }
     end
-    TourMembership.insert_all(rows, unique_by: [:tour_id, :activity_id])
+    TourMembership.insert_all(rows, unique_by: [ :tour_id, :activity_id ])
   end
 end

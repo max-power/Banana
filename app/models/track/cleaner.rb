@@ -5,7 +5,7 @@ module Track
 
     class Counter
       def initialize    = @counts = Hash.new(0)
-      def inc(key, n=1) = @counts[key] += n
+      def inc(key, n = 1) = @counts[key] += n
       def get(key)      = @counts[key]
       def to_h          = @counts
     end
