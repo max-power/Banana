@@ -1,10 +1,9 @@
-require "zlib"
 require "json"
 
 class ComputeActivityTilesJob < ApplicationJob
   queue_as :default
 
-  TILE_SIZE  = 256
+  TILE_SIZE  = ActivityTile::SIZE
   EARTH_HALF = 20037508.342789244
   MAX_ZOOM   = 16
 
@@ -52,7 +51,7 @@ class ComputeActivityTilesJob < ApplicationJob
           x:           x,
           y:           y,
           start_year:  activity.start_time&.year,
-          pixels:      compress(pixels),
+          pixels:      ActivityTile.pack_pixels(pixels),
           created_at:  Time.current,
           updated_at:  Time.current
         }
@@ -216,10 +215,6 @@ class ComputeActivityTilesJob < ApplicationJob
         err += dx; y0 += sy
       end
     end
-  end
-
-  def compress(pixel_indices)
-    Zlib::Deflate.deflate(pixel_indices.pack("S>*"), Zlib::BEST_SPEED)
   end
 
   def zoom_tolerance(z)
