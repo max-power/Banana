@@ -7,7 +7,7 @@ module ActivityType
     "Gym & fitness" => %w[yoga pilates crossfit weight_training high_intensity_interval_training stair_stepper workout],
     "Racket sports" => %w[tennis squash badminton padel pickleball racquetball table_tennis],
     "Team sports"   => %w[soccer basketball volleyball cricket],
-    "Other"         => %w[rock_climbing skateboard golf dance virtual_row wheelchair],
+    "Other"         => %w[rock_climbing skateboard golf dance virtual_row wheelchair]
   }.freeze
 
   ALL = GROUPED.values.flatten.freeze
@@ -15,10 +15,10 @@ module ActivityType
   def self.all      = ALL
   def self.grouped  = GROUPED
   def self.for_select
-    GROUPED.map { |group, types| [group, types.map { |t| [t.humanize, t] }] }
+    GROUPED.map { |group, types| [ group, types.map { |t| [ t.humanize, t ] } ] }
   end
 
   def self.for_flat_select
-    ALL.map { |t| [t.humanize, t] }
+    ALL.map { |t| [ t.humanize, t ] }
   end
 end

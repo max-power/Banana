@@ -17,11 +17,11 @@ module Track
     end
 
     def elevation_gain
-      [end_point.elevation - start_point.elevation, 0].max
+      [ end_point.elevation - start_point.elevation, 0 ].max
     end
 
     def elevation_loss
-      [start_point.elevation - end_point.elevation, 0].max
+      [ start_point.elevation - end_point.elevation, 0 ].max
     end
 
     def grade

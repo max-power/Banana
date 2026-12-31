@@ -155,7 +155,7 @@ module FIT
         distance_m:     v[9]&./(100.0),     # total_distance (cm → m)
         total_ascent:   v[22],              # uint16, already in meters
         avg_speed_m_s:  v[14]&./(1000.0),  # mm/s → m/s
-        max_speed_m_s:  v[15]&./(1000.0),  # mm/s → m/s
+        max_speed_m_s:  v[15]&./(1000.0)  # mm/s → m/s
       }
     end
 

@@ -6,7 +6,7 @@ module ApplicationHelper
     "running"  => "hsl(20 90% 55%)",
     "hiking"   => "hsl(140 50% 42%)",
     "walking"  => "hsl(200 75% 50%)",
-    "swimming" => "hsl(185 80% 42%)",
+    "swimming" => "hsl(185 80% 42%)"
   }.freeze
 
   def day_bubble_style(type_activities, max_dist)
@@ -75,10 +75,10 @@ module ApplicationHelper
 
     geojson = JSON.parse(geojson_str)
     lines = case geojson["type"]
-            when "LineString"      then [ geojson["coordinates"] ]
-            when "MultiLineString" then geojson["coordinates"]
-            else return nil
-            end
+    when "LineString"      then [ geojson["coordinates"] ]
+    when "MultiLineString" then geojson["coordinates"]
+    else return nil
+    end
 
     all_pts = lines.flatten(1)
     xs = all_pts.map { |x, *| x.to_f }

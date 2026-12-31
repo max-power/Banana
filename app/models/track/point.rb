@@ -15,7 +15,7 @@ module Track
     end
 
     def to_coordinates
-      [lat, lon, elevation]
+      [ lat, lon, elevation ]
     end
   end
 end

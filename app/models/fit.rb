@@ -20,7 +20,7 @@ module FIT
     0x0D => [ 1, "C",  "C",  0xFF                 ],  # byte
     0x8E => [ 8, "q<", "q>", 0x7FFFFFFFFFFFFFFF   ],  # sint64
     0x8F => [ 8, "Q<", "Q>", 0xFFFFFFFFFFFFFFFF   ],  # uint64
-    0x90 => [ 8, "Q<", "Q>", 0x0000000000000000   ],  # uint64z
+    0x90 => [ 8, "Q<", "Q>", 0x0000000000000000   ]  # uint64z
   }.freeze
 
   # Manufacturer id → brand name (most common devices)
@@ -33,7 +33,7 @@ module FIT
     76  => "Suunto",
     89  => "Decathlon",
     92  => "Coros",
-    255 => nil,    # invalid / development
+    255 => nil    # invalid / development
   }.freeze
 
   # FIT sport enum → our activity_type strings
@@ -57,6 +57,6 @@ module FIT
     21 => "workout",           # multisport
     37 => "stand_up_paddling",
     41 => "yoga",
-    46 => "virtual_ride",      # e-cycling
+    46 => "virtual_ride"      # e-cycling
   }.freeze
 end

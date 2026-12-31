@@ -7,7 +7,7 @@ class Calendar::YearsController < ApplicationController
     # Activity.distinct.pluck(Arel.sql("EXTRACT(YEAR FROM created_at)"))
 
     @year = Tempora::Year.new(params[:year])
-    #@activities = Current.user.activities.within_time_range(@year.range)
+    # @activities = Current.user.activities.within_time_range(@year.range)
 
     @statistics = statistics
     @daily_statistics = daily_distances
