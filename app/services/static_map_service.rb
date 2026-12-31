@@ -11,12 +11,6 @@ class StaticMapService
   HEIGHT  = 630
   PADDING = 0.08  # fraction of bbox range to pad on each side
 
-  STYLE = GD::GIS::Style.new({
-    global: { label: false },
-    order:  [],
-  })
-
-  TRACK_COLOR = GD::Color.rgba(255, 51, 85, 0)
   TRACK_WIDTH = 6
 
   def initialize(activity)
@@ -51,15 +45,16 @@ class StaticMapService
 
     map = GD::GIS::Map.new(bbox: bbox, zoom: zoom, basemap: :esri_terrain,
                            width: WIDTH, height: HEIGHT)
-    map.style = STYLE
+    map.style = GD::GIS::Style.new({ global: { label: false }, order: [] })
     map.render
 
     viewport_bbox = GD::GIS::Geometry.viewport_bbox(bbox: bbox, zoom: zoom, width: WIDTH, height: HEIGHT)
     map.image.antialias = true
+    track_color = GD::Color.rgba(255, 51, 85, 0)
     lines.each do |line|
       pts = line.map { |lng, lat| GD::GIS::Geometry.project(lng, lat, viewport_bbox, zoom) }
       pts.each_cons(2) do |a, b|
-        map.image.line(a[0].round, a[1].round, b[0].round, b[1].round, TRACK_COLOR, thickness: TRACK_WIDTH)
+        map.image.line(a[0].round, a[1].round, b[0].round, b[1].round, track_color, thickness: TRACK_WIDTH)
       end
     end
 

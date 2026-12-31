@@ -1,6 +1,6 @@
 class SharesController < ApplicationController
   def embed
-    @record = Activity.find_by!(share_token: params[:token])
+    @record = Activity.with_map_geojson.find_by!(share_token: params[:token])
     render layout: "embed"
   end
 
