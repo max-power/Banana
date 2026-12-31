@@ -13,9 +13,9 @@ class SharesController < ApplicationController
 
       format.geojson do
         record = Activity.find_by!(share_token: params[:token])
-        geojson = record.geojson_path
 
         properties = if record.is_a?(Tour)
+          geojson = record.geojson_path
           waypoints = record.activities.filter_map do |activity|
             start_coord, end_coord = activity.map_endpoints
             next unless start_coord
