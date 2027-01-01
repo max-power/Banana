@@ -123,6 +123,36 @@
     }
   }
 
+  /* Tours index — small activity cards in a grid, map on top */
+  .tour-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.75rem;
+
+    .activity-card {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+
+    .activity-card-map {
+      aspect-ratio: 1200 / 630; /* matches the static map thumbnail */
+      height: auto; /* overrides the fixed mobile card map height */
+      overflow: hidden;
+    }
+
+    .activity-card-body {
+      justify-content: flex-start;
+    }
+
+    .activity-card-stats {
+      flex-wrap: wrap;
+      row-gap: 0.35rem;
+    }
+  }
+
   /* Tour form */
   .tour-form {
     max-width: 600px;
