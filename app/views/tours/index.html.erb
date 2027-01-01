@@ -1,0 +1,20 @@
+<% content_for :title, "Tours" %>
+
+<div class="activities-index-header">
+  <h1>Tours</h1>
+  <%= link_to "+ New Tour", new_tour_path, class: "btn-secondary" %>
+</div>
+
+<div class="activities-index">
+  <% if @tours.empty? %>
+    <p class="empty-state">No tours yet. <%= link_to "Create a tour", new_tour_path %> to group the activities of a trip.</p>
+  <% else %>
+    <ul class="tour-grid">
+      <% @tours.each do |tour| %>
+        <%= render "card", tour: tour, activity_count: @activity_counts.fetch(tour.id, 0), route: @routes[tour.id] %>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= raw @pagy.series_nav if @pagy.pages > 1 %>
+</div>

@@ -36,21 +36,26 @@ class Tour < Activity
     )
   end
 
-  def map_geojson
-    return nil if activities.empty?
+  # Thumbnail routes for several tours in one query: { tour_id => GeoJSON }.
+  # Tours without any track are left out.
+  def self.map_geojson_by_id(ids)
+    return {} if ids.empty?
 
-    self.class.connection.exec_query(<<~SQL, "tour_map_geojson", [ id ]).first&.dig("geojson")
-      SELECT ST_AsGeoJSON(
-        ST_Simplify(
-          ST_Collect(s.geom_3857 ORDER BY a.start_time, s.segment_index),
-          50
-        )
-      ) AS geojson
+    sql = sanitize_sql_array([ <<~SQL, ids ])
+      SELECT tm.tour_id,
+        ST_AsGeoJSON(
+          ST_Simplify(
+            ST_Collect(s.geom_3857 ORDER BY a.start_time, s.segment_index),
+            50
+          )
+        ) AS geojson
       FROM activity_segments s
       INNER JOIN activities a ON a.id = s.activity_id
       INNER JOIN tour_memberships tm ON tm.activity_id = a.id
-      WHERE tm.tour_id = $1
+      WHERE tm.tour_id IN (?)
+      GROUP BY tm.tour_id
     SQL
+    connection.select_rows(sql, "tour_map_geojson").to_h
   end
 
   def geojson_path

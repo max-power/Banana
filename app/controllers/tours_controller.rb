@@ -3,7 +3,9 @@ class ToursController < ApplicationController
   before_action :set_tour, only: [ :show, :edit, :update, :destroy, :remove_activity, :add_activities ]
 
   def index
-    redirect_to activities_path
+    @pagy, @tours = pagy(:offset, Current.user.activities.where(type: "Tour").reverse_chronologically, limit: 30)
+    @activity_counts = TourMembership.where(tour_id: @tours.map(&:id)).group(:tour_id).count
+    @routes = Tour.map_geojson_by_id(@tours.map(&:id))
   end
 
   def show
