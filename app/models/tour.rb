@@ -33,6 +33,7 @@ class Tour < Activity
       elapsed_time:   row["elapsed_time"].to_i,
       start_time:     row["start_time"],
       end_time:       row["end_time"],
+      updated_at:     Time.current, # expires the cached map images
     )
   end
 

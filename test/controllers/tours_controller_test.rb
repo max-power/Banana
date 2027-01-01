@@ -58,6 +58,14 @@ class ToursControllerTest < ActionDispatch::IntegrationTest
     assert_equal one, many
   end
 
+  test "deleting a tour keeps its activities" do
+    tour = create_tour("Alps", days: 2)
+
+    assert_difference -> { Tour.count } => -1, -> { TourMembership.count } => -2, -> { Activity.where(type: nil).count } => 0 do
+      delete tour_path(tour)
+    end
+  end
+
   test "requires sign in" do
     delete session_path
 
